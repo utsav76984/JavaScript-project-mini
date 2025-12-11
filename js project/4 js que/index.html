@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Letter Analyzer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #000;
+      color: #b58d8d;
+      padding: 20px;
+    }
+
+    .app {
+      width: 360px;
+      padding: 30px 25px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.06);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      backdrop-filter: blur(10px);
+      text-align: center;
+      animation: zoom 0.45s ease;
+    }
+
+    @keyframes zoom {
+      from { transform: scale(0.9); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    h2 {
+      margin-bottom: 18px;
+      letter-spacing: 1px;
+      color: #ffdede;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      text-align: center;
+      font-size: 16px;
+      margin-bottom: 12px;
+      background: rgba(255,255,255,0.03);
+      color: #fff;
+    }
+
+    .row {
+      display:flex;
+      gap:10px;
+      align-items:center;
+      margin-bottom: 10px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #ff512f, #efb8d1);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform .18s, box-shadow .18s;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.4);
+    }
+
+    .output-box {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      animation: fade 0.3s ease;
+      min-height: 50px;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      padding: 8px 14px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #f362d4, #cbd4e0);
+      font-size: 14px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      color: #111;
+      font-weight: 600;
+    }
+
+    .empty-msg {
+      width: 100%;
+      text-align: center;
+      opacity: 0.85;
+      margin-top: 5px;
+      color: #ffdede;
+    }
+
+    .meta {
+      width: 100%;
+      text-align: center;
+      color: rgba(255,255,255,0.7);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width:420px){
+      .app { width: 100%; padding: 20px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app" role="application" aria-labelledby="title">
+    <h2 id="title">Letter Analyzer</h2>
+
+    <div class="meta">Type up to <strong>8 letters</strong>. Non-letters are ignored.</div>
+
+    <input id="textInput" type="text" placeholder="Type up to 8 letters" maxlength="8" aria-label="Text input" />
+
+    <div class="row">
+      <button id="analyzeBtn" type="button">Analyze</button>
+      <button id="clearBtn" type="button" style="background:linear-gradient(135deg,#777,#444);">Clear</button>
+    </div>
+
+    <div class="output-box" id="resultBox" aria-live="polite"></div>
+  </div>
+
+  <script>
+   
+    const textInput = document.getElementById('textInput');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const resultBox = document.getElementById('resultBox');
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+   
+    function countLetters() {
+      const raw = textInput.value || '';
+     
+      const onlyLetters = raw.toLowerCase().replace(/[^a-z]/g, '');
+      if (onlyLetters.length === 0) {
+        resultBox.innerHTML = '<div class="empty-msg">⚠️ No letters found — type letters (a–z).</div>';
+        return;
+      }
+
+     
+      const freq = {};
+      for (const ch of onlyLetters) {
+        freq[ch] = (freq[ch] || 0) + 1;
+      }
+
+      const entries = Object.entries(freq).sort((a,b) => {
+        if (b[1] !== a[1]) return b[1] - a[1];
+        return a[0].localeCompare(b[0]);
+      });
+
+      
+      resultBox.innerHTML = '';
+      for (const [letter, count] of entries) {
+        const div = document.createElement('div');
+        div.className = 'badge';
+        div.textContent = `${letter.toUpperCase()} : ${count}`;
+        resultBox.appendChild(div);
+      }
+    }
+
+ 
+    function clearAll() {
+      textInput.value = '';
+      resultBox.innerHTML = '<div class="empty-msg">Result cleared</div>';
+      textInput.focus();
+    }
+
+ 
+    analyzeBtn.addEventListener('click', countLetters);
+    clearBtn.addEventListener('click', clearAll);
+
+
+    textInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        countLetters();
+      }
+    });
+
+    resultBox.innerHTML = '<div class="empty-msg">Type letters and press Analyze</div>';
+  </script>
+</body>
+</html>

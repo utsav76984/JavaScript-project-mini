@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Factorial Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+    /* NEW Animated Background */
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #141e30);
+      background-size: 400% 400%;
+      animation: bgAnimation 12s ease infinite;
+    }
+
+    @keyframes bgAnimation {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* NEW Card Design (Glass + Neon Glow) */
+    .card {
+      width: 340px;
+      padding: 35px 25px;
+      text-align: center;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.3);
+      animation: popIn 0.7s ease-out;
+    }
+
+    @keyframes popIn {
+      from {
+        transform: scale(0.6);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    h2 {
+      color: #00eaff;
+      text-shadow: 0 0 10px #00eaff;
+      margin-bottom: 20px;
+    }
+
+    /* NEW Inputs */
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 17px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 15px;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+    }
+
+    input::placeholder {
+      color: #ccf3f3;
+    }
+
+    /* NEW Button Effect */
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 18px;
+      color: white;
+      background: linear-gradient(135deg, #00eaff, #0077ff);
+      transition: 0.4s;
+      box-shadow: 0 0 15px rgba(0, 183, 255, 0.4);
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.8);
+    }
+
+    /* Smooth Result Fade Effect */
+    .result {
+      margin-top: 20px;
+      font-size: 18px;
+      color: #aefcff;
+      min-height: 24px;
+      text-shadow: 0 0 8px #00eaff;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .footer {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #d6f7ff;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <h2>Smart Factorial</h2>
+
+    <input type="number" id="num" placeholder="Enter a number" oninput="restrict(this, 2)">
+
+    <button onclick="calculate()">Find Factorial</button>
+
+    <div class="result" id="output"></div>
+
+    <div class="footer">Press Enter to calculate</div>
+  </div>
+
+  <script>
+    const input = document.getElementById("num");
+
+    function restrict(el, len) {
+      if (el.value.length > len) {
+        el.value = el.value.slice(0, len);
+      }
+    }
+
+    function calculate() {
+      let n = Number(input.value);
+      let result = 1;
+
+      if (input.value === "" || n < 0) {
+        show("Please enter a valid number");
+        return;
+      }
+
+      for (let i = 1; i <= n; i++) result *= i;
+
+      show(`${n}! = ${result}`);
+    }
+
+    function show(msg) {
+      const out = document.getElementById("output");
+      out.textContent = msg;
+      out.style.opacity = "0";
+      setTimeout(() => out.style.opacity = "1", 50);
+    }
+
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") calculate();
+    });
+  </script>
+
+</body>
+
+</html>
